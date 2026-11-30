@@ -29,6 +29,15 @@ class TestEqTree(unittest.TestCase):
         for x_value in range(-10, 11):
             self.assertEqual(eq.eval({'x': x_value}), func(x_value))
 
+        # (x + 3)(y - 2) -> Testing multiple variables
+        eq.right.left.val = 'y'
+        def func2(x: float, y: float) -> float:
+            return (x + 3) * (y - 2)
+        
+        for x_value in range(-10, 11):
+            for y_value in range(-10, 11):
+                self.assertEqual(eq.eval({'x': x_value, 'y': y_value}), func2(x_value, y_value))
+
     def test_eval_error(self):
         ''' Tests if EqTree.eval() returns sensible errors '''
         
