@@ -15,7 +15,7 @@ operators = {
 }
 
 class EquationNode:
-    def __init__(self, val: Union[str, float]=0, left: Optional[EquationNode]=None, right: Optional[EquationNode]=None):
+    def __init__(self, val: Union[str, float]=0, left=None, right=None):
         self.val = val
         self.left = left
         self.right = right
@@ -66,7 +66,7 @@ class EquationNode:
     def __str__(self):
         return f'EqNode({self.val})'
 
-    def __eq__(self, other: EquationNode) -> bool:
+    def __eq__(self, other) -> bool:
         try:
             if self.val != other.val:
                 return False
@@ -88,7 +88,7 @@ class EquationTree:
         self.root = root
 
     @staticmethod
-    def from_string(string: str) -> EquationTree:
+    def from_string(string: str):
         # Remove spaces
         string = string.replace(' ', '')
         # Catch any invalid symbols
@@ -149,7 +149,7 @@ class EquationTree:
     def eval(self, variables: dict[str, float]={}) -> float:
         return self.root.eval(variables)
 
-    def __eq__(self, other: EquationTree) -> bool:
+    def __eq__(self, other) -> bool:
         return self.root == other.root
 
 if __name__ == '__main__':
