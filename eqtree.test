@@ -38,6 +38,19 @@ class TestEqTree(unittest.TestCase):
 
         eq2_string = EquationTree.from_string('3 ^ -x')
         self.assertEqual(eq2, eq2_string)
+
+        # New Test Case Added After Bug Found
+        # Valid Parentheses
+        # ((x)*3) = 
+        #   *
+        #  / \
+        # x   3
+        eq3 = EquationTree(EquationNode('*'))
+        eq3.root.left = EquationNode('x')
+        eq3.root.right = EquationNode(3.)
+
+        eq3_string = EquationTree.from_string('((x)*3)')
+        self.assertEqual(eq3, eq3_string)
     
     def test_02_from_string_err(self):
         ''' Tests if EquationTree.from_string returns sensible errors. '''

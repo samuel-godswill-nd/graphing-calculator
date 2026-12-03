@@ -98,7 +98,7 @@ class EquationTree:
         # - This is because EqTree only supports binary operations
         string = re.sub(r'([+*/^-]\(*)-([A-Za-z]|(?:\d|\.)+)', r'\1(0-\2)', string)
         # Groups into tokens and removes empty strings
-        tokens = [x for x in re.split(r'((?:\d|\.)+|[+*/^-]|[A-Za-z])', string) if len(x) > 0]
+        tokens = [x for x in re.split(r'((?:\d|\.)+|[+*/^\(\)-]|[A-Za-z])', string) if len(x) > 0]
         
         output = []
         op_stack = []
