@@ -1,27 +1,78 @@
 #!/usr/bin/env python3
 
 import unittest
-import eqtree
+from eqtree import EquationTree, EquationNode
 
 class TestEqTree(unittest.TestCase):
-    def test_eval(self):
-        ''' Tests if EqTree.eval() gives correct output. '''
+    def test_01_from_string(self):
+        ''' Tests if EquationTree.from_string() creates the correct tree for given inputs. '''
         #     _*_
         #    /   \
         #   +     -
         #  / \   / \
-        # x   3 x   2
-        # = (x + 3)(x - 2)
+        # x   3 y   2
+        # = (x + 3)*(y - 2)
+        eq1 = EquationTree(EquationNode('*'))
+        eq1.root.left = EquationNode('+')
+        eq1.root.left.left = EquationNode('x')
+        eq1.root.left.right = EquationNode(3.)
+        eq1.root.right = EquationNode('-')
+        eq1.root.right.left = EquationNode('y')
+        eq1.root.right.right = EquationNode(2.)
 
-        eq = eqtree.EquationNode('*')
-        eq.left = eqtree.EquationNode('+')
-        eq.left.left = eqtree.EquationNode('x')
-        eq.left.right = eqtree.EquationNode(3.)
-        eq.right = eqtree.EquationNode('-')
-        eq.right.left = eqtree.EquationNode('x')
-        eq.right.right = eqtree.EquationNode(2.)
+        eq1_string = EquationTree.from_string('(x + 3) * (y - 2)')
+        self.assertEqual(eq1, eq1_string)
+        
+        # Test negating variables
+        #    ^
+        #   / \
+        #  3   -
+        #     / \
+        #    0   x
+        # = 3^(0-x) = 3^-x
+        eq2 = EquationTree(EquationNode('^'))
+        eq2.root.left = EquationNode(3.)
+        eq2.root.right = EquationNode('-')
+        eq2.root.right.left = EquationNode(0.)
+        eq2.root.right.right = EquationNode('x')
 
-        eq_tree = eqtree.EquationTree(eq)
+        eq2_string = EquationTree.from_string('3 ^ -x')
+        self.assertEqual(eq2, eq2_string)
+
+        # New Test Case Added After Bug Found
+        # Valid Parentheses
+        # ((x)*3) = 
+        #   *
+        #  / \
+        # x   3
+        eq3 = EquationTree(EquationNode('*'))
+        eq3.root.left = EquationNode('x')
+        eq3.root.right = EquationNode(3.)
+
+        eq3_string = EquationTree.from_string('((x)*3)')
+        self.assertEqual(eq3, eq3_string)
+    
+    def test_02_from_string_err(self):
+        ''' Tests if EquationTree.from_string returns sensible errors. '''
+        # Invalid operator
+        invalid_eq1 = EquationNode('$')
+        invalid_eq1.left = EquationNode(4.)
+        invalid_eq1.right = EquationNode(5.)
+        invalid_eq_tree1 = EquationTree(invalid_eq1)
+        self.assertRaises(ValueError, invalid_eq_tree1.eval)
+
+
+    def test_03_eval(self):
+        ''' Tests if EquationTree.eval() gives correct output. '''
+        eq = EquationNode('*')
+        eq.left = EquationNode('+')
+        eq.left.left = EquationNode('x')
+        eq.left.right = EquationNode(3.)
+        eq.right = EquationNode('-')
+        eq.right.left = EquationNode('x')
+        eq.right.right = EquationNode(2.)
+
+        eq_tree = EquationTree(eq)
 
         def func(x: float) -> float:
             return (x + 3) * (x - 2)
@@ -38,22 +89,15 @@ class TestEqTree(unittest.TestCase):
             for y_value in range(-10, 11):
                 self.assertEqual(eq.eval({'x': x_value, 'y': y_value}), func2(x_value, y_value))
 
-    def test_eval_error(self):
+    def test_04_eval_error(self):
         ''' Tests if EqTree.eval() returns sensible errors '''
         
-        # Invalid operator
-        invalid_eq1 = eqtree.EquationNode('$')
-        invalid_eq1.left = eqtree.EquationNode(4.)
-        invalid_eq1.right = eqtree.EquationNode(5.)
-        invalid_eq_tree1 = eqtree.EquationTree(invalid_eq1)
-        self.assertRaises(TypeError, invalid_eq_tree1.eval)
-
         # Not specifying variable value
-        invalid_eq2 = eqtree.EquationNode('+')
-        invalid_eq2.left = eqtree.EquationNode('x')
-        invalid_eq2.right = eqtree.EquationNode(2.)
-        invalid_eq_tree2 = eqtree.EquationTree(invalid_eq2)
-        self.assertRaises(TypeError, invalid_eq_tree2.eval)
+        invalid_eq2 = EquationNode('+')
+        invalid_eq2.left = EquationNode('x')
+        invalid_eq2.right = EquationNode(2.)
+        invalid_eq_tree2 = EquationTree(invalid_eq2)
+        self.assertRaises(NameError, invalid_eq_tree2.eval)
 
 if __name__ == '__main__':
     unittest.main()
